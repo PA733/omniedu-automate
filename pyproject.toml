@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "omniedu-eval"
+version = "0.1.0"
+description = "OmniEdu HarmonyOS and Java model evaluation runner"
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.28,<1", "openai>=2,<3", "python-dotenv>=1.1,<2", "pydantic>=2.11,<3", "tqdm>=4.67,<5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.11"]
+
+[project.scripts]
+omniedu-eval = "omniedu_eval.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/omniedu_eval"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
