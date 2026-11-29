@@ -27,6 +27,7 @@ class Settings:
     openai_base_url: str = "https://api.openai.com/v1"
     model: str = "gpt-6-astra"
     reasoning_effort: str = "high"
+    code_interpreter: bool = True
     max_output_tokens: int = 16000
     openai_timeout: float = 600
     agent_max_attempts: int = 3
@@ -52,6 +53,7 @@ class Settings:
             "openai_base_url": "OPENAI_BASE_URL",
             "model": "OPENAI_MODEL",
             "reasoning_effort": "OPENAI_REASONING_EFFORT",
+            "code_interpreter": "OPENAI_CODE_INTERPRETER",
             "max_output_tokens": "OPENAI_MAX_OUTPUT_TOKENS",
             "openai_timeout": "OPENAI_TIMEOUT",
             "agent_max_attempts": "AGENT_MAX_ATTEMPTS",
@@ -66,6 +68,11 @@ class Settings:
         for name, env in names.items():
             value = values.get(env)
             if value is None:
+                continue
+            if name == "code_interpreter":
+                if value.lower() not in ("true", "false"):
+                    raise EvaluationError("OPENAI_CODE_INTERPRETER 必须为 true 或 false")
+                result[name] = value.lower() == "true"
                 continue
             try:
                 result[name] = type(getattr(defaults, name))(value)

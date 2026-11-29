@@ -2,7 +2,7 @@
 
 Python 命令行项目：从 `.env` 登录测试账号，扫描 `COURSE_ID` 下全部 examination 和 homework，逐项读取题目，使用 **`gpt-6-astra`** 作答，校验答案后提交并回读确认，继续处理下一个项目。
 
-Agent 通过 OpenAI Responses API 使用 `web_search` 与 `code_interpreter`。每题独立上下文，提示词覆盖鸿蒙、ArkTS/ArkUI、Java、Spring 和 MyBatis；两个工具均可用，由模型按题目需要调用，不强制每题调用两个工具。Code Interpreter 是 Python 环境，不能保证具有 Java 或鸿蒙 SDK。
+Agent 通过 OpenAI Responses API 流式接收答案，默认启用 `web_search` 与 `code_interpreter`。每题独立上下文，提示词覆盖鸿蒙、ArkTS/ArkUI、Java、Spring 和 MyBatis；模型按题目需要调用已启用的工具。Code Interpreter 是 Python 环境，不能保证具有 Java 或鸿蒙 SDK。
 
 ## 启动
 
@@ -35,7 +35,7 @@ uv run omniedu-eval scan --json
 uv run omniedu-eval run         # 自动完成全部当前可作答项目并提交
 ```
 
-`run` 会实际调用模型并提交平台。限定本轮项目数可用 `run --limit 1`；指定配置文件可用 `omniedu-eval --env /path/to/.env run`。环境变量优先于 `.env`。API 代理必须支持 Responses API、结构化输出、Web Search 和 Code Interpreter；服务不支持时明确报错，不更换模型或关闭工具。
+`run` 会实际调用模型并提交平台。限定本轮项目数可用 `run --limit 1`；指定配置文件可用 `omniedu-eval --env /path/to/.env run`。环境变量优先于 `.env`。服务端需要支持流式 Responses API、结构化输出和 Web Search。如果当前 API Key 不支持 Code Interpreter，在 `.env` 中设置 `OPENAI_CODE_INTERPRETER=false` 即可仅启用网页搜索。此时模型无法用 Python 验证计算或代码输出。
 
 ## 执行方式
 
