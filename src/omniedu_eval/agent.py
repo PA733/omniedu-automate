@@ -193,6 +193,15 @@ class Solver:
                     )
                     feedback = f"上一轮答案校验失败：{reason}。请重新解答并返回符合约束的 JSON。"
             raise EvaluationError(f"题目 {question.id}: {attempt + 1} 次输出均未通过校验")
+        except APIStatusError as exc:
+            # Some endpoints return a generic 400 for an expired bearer token.
+            if exc.status_code in (400, 401) and _expired_token(self.settings.openai_api_key):
+                raise EvaluationError(
+                    f"OpenAI API HTTP {exc.status_code}；OPENAI_API_KEY 中的令牌已过期，请更新后重试"
+                ) from None
+            raise EvaluationError(
+                f"OpenAI API HTTP {exc.status_code}；请核查模型、额度及 Responses/工具支持"
+            ) from None
         except (APIConnectionError, httpx.TransportError):
             raise EvaluationError("OpenAI API 连接失败或超时") from None
         except APIError:
